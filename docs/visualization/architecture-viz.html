@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FastAPI Full-Stack — Architecture Explorer</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #22263a;
+    --border: #2e3350;
+    --accent: #6c8ef5;
+    --accent2: #a78bfa;
+    --accent3: #34d399;
+    --accent4: #f59e0b;
+    --text: #e2e8f0;
+    --text-muted: #8892b0;
+    --tab-active: #6c8ef5;
+    --radius: 12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  header {
+    background: linear-gradient(135deg, #1a1d27 0%, #0f1117 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 24px 40px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(12px);
+  }
+
+  .logo {
+    width: 40px; height: 40px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; flex-shrink: 0;
+  }
+
+  header h1 {
+    font-size: 1.3rem;
+    font-weight: 700;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  header p { font-size: 0.8rem; color: var(--text-muted); margin-top: 2px; }
+
+  .badges {
+    margin-left: auto;
+    display: flex; gap: 8px; flex-wrap: wrap;
+  }
+
+  .badge {
+    font-size: 0.7rem;
+    padding: 4px 10px;
+    border-radius: 20px;
+    border: 1px solid;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+
+  .badge-blue  { color: var(--accent);  border-color: var(--accent);  background: rgba(108,142,245,.1); }
+  .badge-purple{ color: var(--accent2); border-color: var(--accent2); background: rgba(167,139,250,.1); }
+  .badge-green { color: var(--accent3); border-color: var(--accent3); background: rgba(52,211,153,.1);  }
+  .badge-amber { color: var(--accent4); border-color: var(--accent4); background: rgba(245,158,11,.1);  }
+
+  /* TABS */
+  .tab-bar {
+    display: flex;
+    gap: 4px;
+    padding: 16px 40px 0;
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+    background: var(--bg);
+  }
+
+  .tab {
+    padding: 10px 20px;
+    border-radius: var(--radius) var(--radius) 0 0;
+    border: 1px solid transparent;
+    border-bottom: none;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    background: transparent;
+    white-space: nowrap;
+    transition: all .2s;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .tab:hover { color: var(--text); background: var(--surface); }
+
+  .tab.active {
+    color: var(--tab-active);
+    background: var(--surface);
+    border-color: var(--border);
+    position: relative;
+  }
+
+  .tab.active::after {
+    content: '';
+    position: absolute;
+    bottom: -1px; left: 0; right: 0;
+    height: 2px;
+    background: var(--surface);
+  }
+
+  .tab-icon { font-size: 1rem; }
+
+  /* PANELS */
+  .panels { padding: 32px 40px; }
+
+  .panel { display: none; animation: fadeIn .3s ease; }
+  .panel.active { display: block; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* PANEL HEADER */
+  .panel-header {
+    margin-bottom: 24px;
+  }
+
+  .panel-header h2 {
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  .panel-header p { color: var(--text-muted); font-size: 0.9rem; line-height: 1.6; }
+
+  /* CARDS */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 20px;
+    transition: border-color .2s;
+  }
+
+  .card:hover { border-color: rgba(108,142,245,.4); }
+
+  .card-title {
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .card-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* MERMAID */
+  .mermaid-wrap {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 32px 24px;
+    overflow: auto;
+    position: relative;
+    min-height: 200px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .mermaid {
+    max-width: 100%;
+  }
+
+  /* ZOOM CONTROLS */
+  .diagram-container { position: relative; }
+
+  .zoom-controls {
+    position: absolute;
+    top: 12px; right: 12px;
+    display: flex; gap: 4px;
+    z-index: 10;
+  }
+
+  .zoom-btn {
+    width: 30px; height: 30px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    cursor: pointer;
+    font-size: 1rem;
+    display: flex; align-items: center; justify-content: center;
+    transition: all .15s;
+  }
+
+  .zoom-btn:hover { background: var(--accent); border-color: var(--accent); }
+
+  /* GRID */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+
+  @media (max-width: 900px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+  /* TECH STACK CARDS */
+  .tech-group { margin-bottom: 24px; }
+
+  .tech-group-title {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+  }
+
+  .tech-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  .chip {
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    border: 1px solid;
+    cursor: default;
+    transition: transform .15s;
+  }
+
+  .chip:hover { transform: translateY(-2px); }
+  .chip-blue   { color: #93c5fd; border-color: rgba(147,197,253,.3); background: rgba(147,197,253,.08); }
+  .chip-green  { color: #6ee7b7; border-color: rgba(110,231,183,.3); background: rgba(110,231,183,.08); }
+  .chip-purple { color: #c4b5fd; border-color: rgba(196,181,253,.3); background: rgba(196,181,253,.08); }
+  .chip-amber  { color: #fcd34d; border-color: rgba(252,211,77,.3);  background: rgba(252,211,77,.08);  }
+  .chip-rose   { color: #fda4af; border-color: rgba(253,164,175,.3); background: rgba(253,164,175,.08); }
+  .chip-cyan   { color: #67e8f9; border-color: rgba(103,232,249,.3); background: rgba(103,232,249,.08); }
+
+  /* FILE TREE */
+  .tree {
+    font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+    font-size: 0.83rem;
+    line-height: 1.9;
+    color: var(--text);
+  }
+
+  .tree-item { display: flex; align-items: flex-start; gap: 6px; padding: 1px 0; }
+  .tree-item:hover { background: rgba(108,142,245,.06); border-radius: 4px; }
+
+  .tree-indent { color: var(--border); }
+  .tree-name { color: var(--text); }
+  .tree-name.dir { color: var(--accent); font-weight: 600; }
+  .tree-name.gen { color: var(--accent4); font-style: italic; }
+  .tree-name.auto { color: var(--accent3); }
+  .tree-desc { color: var(--text-muted); font-size: 0.75rem; margin-left: 8px; align-self: center; font-family: 'Segoe UI', sans-serif; }
+
+  /* FLOW STEPS (auth) */
+  .flow-steps { display: flex; flex-direction: column; gap: 0; }
+
+  .step {
+    display: flex;
+    gap: 16px;
+    position: relative;
+    padding-bottom: 4px;
+  }
+
+  .step-num {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.8rem; font-weight: 700;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 1;
+  }
+
+  .step-line {
+    position: absolute;
+    left: 15px;
+    top: 32px;
+    bottom: -4px;
+    width: 2px;
+    background: var(--border);
+  }
+
+  .step:last-child .step-line { display: none; }
+
+  .step-content { padding-bottom: 20px; padding-top: 4px; }
+  .step-title { font-weight: 600; font-size: 0.9rem; margin-bottom: 4px; }
+  .step-desc  { color: var(--text-muted); font-size: 0.82rem; line-height: 1.5; }
+  .step-code  {
+    margin-top: 8px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-family: monospace;
+    font-size: 0.78rem;
+    color: var(--accent3);
+  }
+
+  /* ENDPOINT TABLE */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.83rem;
+  }
+
+  th {
+    text-align: left;
+    padding: 10px 14px;
+    background: var(--surface2);
+    color: var(--text-muted);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  th:first-child { border-radius: 8px 0 0 0; }
+  th:last-child  { border-radius: 0 8px 0 0; }
+
+  td {
+    padding: 10px 14px;
+    border-bottom: 1px solid rgba(46,51,80,.5);
+    vertical-align: middle;
+  }
+
+  tr:hover td { background: rgba(108,142,245,.04); }
+  tr:last-child td { border-bottom: none; }
+
+  .method {
+    font-family: monospace;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 4px;
+  }
+
+  .GET    { color: #6ee7b7; background: rgba(110,231,183,.12); }
+  .POST   { color: #93c5fd; background: rgba(147,197,253,.12); }
+  .PUT    { color: #fcd34d; background: rgba(252,211,77,.12);  }
+  .PATCH  { color: #c4b5fd; background: rgba(196,181,253,.12); }
+  .DELETE { color: #fda4af; background: rgba(253,164,175,.12); }
+
+  .route-path { font-family: monospace; color: var(--text); }
+  .route-auth { font-size: 0.72rem; color: var(--text-muted); }
+  .dot-green  { color: var(--accent3); }
+  .dot-amber  { color: var(--accent4); }
+  .dot-red    { color: #f87171; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+  /* SCALE TRANSFORM for zoom */
+  .scalable { transform-origin: top center; transition: transform .2s; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">⚡</div>
+  <div>
+    <h1>FastAPI Full-Stack Template</h1>
+    <p>Interactive Architecture Explorer</p>
+  </div>
+  <div class="badges">
+    <span class="badge badge-blue">FastAPI</span>
+    <span class="badge badge-green">React 19</span>
+    <span class="badge badge-purple">PostgreSQL</span>
+    <span class="badge badge-amber">Docker</span>
+  </div>
+</header>
+
+<div class="tab-bar">
+  <button class="tab active" onclick="showTab('architecture')"><span class="tab-icon">🏗️</span> Architecture</button>
+  <button class="tab" onclick="showTab('sequence')"><span class="tab-icon">🔄</span> Sequence</button>
+  <button class="tab" onclick="showTab('er')"><span class="tab-icon">🗄️</span> ER Diagram</button>
+  <button class="tab" onclick="showTab('auth')"><span class="tab-icon">🔐</span> Auth Flow</button>
+  <button class="tab" onclick="showTab('stack')"><span class="tab-icon">📦</span> Tech Stack</button>
+  <button class="tab" onclick="showTab('structure')"><span class="tab-icon">📁</span> Structure</button>
+  <button class="tab" onclick="showTab('api')"><span class="tab-icon">🛣️</span> API Routes</button>
+</div>
+
+<div class="panels">
+
+  <!-- ==================== ARCHITECTURE ==================== -->
+  <div id="panel-architecture" class="panel active">
+    <div class="panel-header">
+      <h2>System Architecture</h2>
+      <p>Monorepo with two containerized services orchestrated by Docker Compose, fronted by Traefik as a reverse proxy.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🏗️ Infrastructure Diagram</div>
+      <div class="diagram-container">
+        <div class="zoom-controls">
+          <button class="zoom-btn" onclick="zoom('arch-diagram', 1.2)">+</button>
+          <button class="zoom-btn" onclick="zoom('arch-diagram', 0.8)">−</button>
+          <button class="zoom-btn" onclick="resetZoom('arch-diagram')">↺</button>
+        </div>
+        <div class="mermaid-wrap">
+          <div id="arch-diagram" class="scalable">
+            <div class="mermaid">
+graph TB
+    subgraph Browser["🌐 Browser"]
+        FE["React SPA\nVite + TanStack Router/Query\nlocalhost:5173"]
+    end
+
+    subgraph DockerCompose["🐋 Docker Compose"]
+        TK["⚡ Traefik\nReverse Proxy\n:80 / :443"]
+
+        subgraph FrontendSvc["frontend container"]
+            NGINX["nginx\nserves built SPA"]
+        end
+
+        subgraph BackendSvc["backend container"]
+            FASTAPI["🐍 FastAPI\nuvicorn :8000"]
+            PRE["prestart.sh\nalembic upgrade head\ninit_db()"]
+        end
+
+        subgraph DataSvc["data containers"]
+            PG[("🐘 PostgreSQL\n:5432")]
+            MC["📬 Mailcatcher\n:1080 UI / :1025 SMTP"]
+        end
+    end
+
+    FE -->|"HTTPS"| TK
+    TK -->|"/api/v1/*"| FASTAPI
+    TK -->|"/*"| NGINX
+    PRE -->|"runs before"| FASTAPI
+    FASTAPI -->|"psycopg3\nSQLModel"| PG
+    FASTAPI -->|"SMTP :1025"| MC
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">🔗 Backend Layers</div>
+        <div class="mermaid-wrap">
+          <div class="mermaid">
+graph TD
+    A["app/main.py\nFastAPI instance\nCORS + Sentry"]
+    B["app/api/main.py\nRouter registration"]
+    C["app/api/routes/*\nHTTP handlers"]
+    D["app/api/deps.py\nSessionDep · CurrentUser"]
+    E["app/crud.py\nAll DB operations"]
+    F["app/models.py\nSQLModel schemas"]
+    G[("PostgreSQL")]
+
+    A --> B --> C
+    C --> D
+    C --> E
+    D --> F
+    E --> F
+    E --> G
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">⚛️ Frontend Layers</div>
+        <div class="mermaid-wrap">
+          <div class="mermaid">
+graph TD
+    A["main.tsx\nRouterProvider\nQueryClientProvider"]
+    B["routes/__root.tsx\nToaster · Devtools"]
+    C["routes/_layout.tsx\nAuth guard · Sidebar"]
+    D["Feature Components\nItems · Admin · Settings"]
+    E["src/client/\nGenerated SDK"]
+    F["TanStack Query\nuseQuery · useMutation"]
+    G["FastAPI Backend"]
+
+    A --> B --> C --> D
+    D --> F --> E --> G
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SEQUENCE ==================== -->
+  <div id="panel-sequence" class="panel">
+    <div class="panel-header">
+      <h2>Request Sequence Diagram</h2>
+      <p>Full lifecycle of an authenticated data request from browser to database and back.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📡 Authenticated Data Fetch (GET /items)</div>
+      <div class="diagram-container">
+        <div class="zoom-controls">
+          <button class="zoom-btn" onclick="zoom('seq-diagram', 1.2)">+</button>
+          <button class="zoom-btn" onclick="zoom('seq-diagram', 0.8)">−</button>
+          <button class="zoom-btn" onclick="resetZoom('seq-diagram')">↺</button>
+        </div>
+        <div class="mermaid-wrap">
+          <div id="seq-diagram" class="scalable">
+            <div class="mermaid">
+sequenceDiagram
+    actor User
+    participant Router as TanStack Router
+    participant Query as TanStack Query
+    participant SDK as Generated SDK
+    participant Traefik
+    participant API as FastAPI
+    participant Deps as deps.py
+    participant CRUD as crud.py
+    participant DB as PostgreSQL
+
+    User->>Router: Navigate to /items
+    Router->>Router: _layout.tsx checks localStorage token
+    Router->>Query: useQuery(itemsQueryOptions)
+    Query->>SDK: ItemsService.readItems()
+    SDK->>Traefik: GET /api/v1/items + Bearer JWT
+    Traefik->>API: Forward request
+    API->>Deps: Depends(get_current_user)
+    Deps->>DB: SELECT user WHERE id = jwt.sub
+    DB-->>Deps: User row
+    Deps-->>API: CurrentUser injected
+    API->>CRUD: get_items(session, owner_id)
+    CRUD->>DB: SELECT items WHERE owner_id = ...
+    DB-->>CRUD: Item rows
+    CRUD-->>API: ItemsPublic model
+    API-->>SDK: 200 JSON response
+    SDK-->>Query: Typed data
+    Query-->>Router: Re-render with data
+    Router-->>User: Items displayed
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📝 Create Item Mutation (POST /items)</div>
+      <div class="mermaid-wrap">
+        <div class="mermaid">
+sequenceDiagram
+    actor User
+    participant Form as React Form
+    participant Mutation as useMutation
+    participant SDK as ItemsService
+    participant API as FastAPI
+    participant CRUD as crud.py
+    participant DB as PostgreSQL
+    participant Cache as Query Cache
+
+    User->>Form: Fill form + submit
+    Form->>Mutation: mutate(itemData)
+    Mutation->>SDK: ItemsService.createItem(body)
+    SDK->>API: POST /api/v1/items + Bearer JWT
+    API->>CRUD: create_item(session, item, owner_id)
+    CRUD->>DB: INSERT INTO item ...
+    DB-->>CRUD: New row
+    CRUD-->>API: ItemPublic
+    API-->>SDK: 201 JSON
+    SDK-->>Mutation: Success
+    Mutation->>Cache: invalidateQueries(itemsKey)
+    Cache-->>Form: Re-fetch + update UI
+    Form-->>User: Toast ✓ Item created
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ER ==================== -->
+  <div id="panel-er" class="panel">
+    <div class="panel-header">
+      <h2>Entity Relationship Diagram</h2>
+      <p>Database schema as defined in <code style="color:var(--accent)">backend/app/models.py</code> using SQLModel.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🗄️ Database Schema</div>
+      <div class="diagram-container">
+        <div class="zoom-controls">
+          <button class="zoom-btn" onclick="zoom('er-diagram', 1.2)">+</button>
+          <button class="zoom-btn" onclick="zoom('er-diagram', 0.8)">−</button>
+          <button class="zoom-btn" onclick="resetZoom('er-diagram')">↺</button>
+        </div>
+        <div class="mermaid-wrap">
+          <div id="er-diagram" class="scalable">
+            <div class="mermaid">
+erDiagram
+    USER {
+        uuid    id              PK "primary key"
+        string  email           UK "unique, max 255"
+        string  hashed_password    "argon2 / bcrypt"
+        string  full_name          "nullable, max 255"
+        bool    is_active          "default true"
+        bool    is_superuser       "default false"
+        datetime created_at        "UTC timezone-aware"
+    }
+
+    ITEM {
+        uuid    id          PK "primary key"
+        string  title          "1–255 chars"
+        string  description    "nullable, max 255"
+        uuid    owner_id    FK "→ user.id CASCADE"
+        datetime created_at   "UTC timezone-aware"
+    }
+
+    USER ||--o{ ITEM : "owns (ondelete CASCADE)"
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">📐 SQLModel Pattern (User)</div>
+        <div class="mermaid-wrap">
+          <div class="mermaid">
+classDiagram
+    class UserBase {
+        +EmailStr email
+        +bool is_active
+        +bool is_superuser
+        +str full_name
+    }
+    class UserCreate {
+        +str password
+    }
+    class UserRegister {
+        +EmailStr email
+        +str password
+        +str full_name
+    }
+    class UserUpdate {
+        +EmailStr email
+        +str password
+    }
+    class User {
+        +UUID id
+        +str hashed_password
+        +datetime created_at
+        +list items
+        <<table=True>>
+    }
+    class UserPublic {
+        +UUID id
+        +datetime created_at
+    }
+    UserBase <|-- UserCreate
+    UserBase <|-- UserUpdate
+    UserBase <|-- User
+    UserBase <|-- UserPublic
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📐 SQLModel Pattern (Item)</div>
+        <div class="mermaid-wrap">
+          <div class="mermaid">
+classDiagram
+    class ItemBase {
+        +str title
+        +str description
+    }
+    class ItemCreate {
+    }
+    class ItemUpdate {
+        +str title
+    }
+    class Item {
+        +UUID id
+        +UUID owner_id
+        +datetime created_at
+        +User owner
+        <<table=True>>
+    }
+    class ItemPublic {
+        +UUID id
+        +UUID owner_id
+        +datetime created_at
+    }
+    ItemBase <|-- ItemCreate
+    ItemBase <|-- ItemUpdate
+    ItemBase <|-- Item
+    ItemBase <|-- ItemPublic
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== AUTH ==================== -->
+  <div id="panel-auth" class="panel">
+    <div class="panel-header">
+      <h2>Authentication Flow</h2>
+      <p>JWT-based auth using HS256. Tokens are stored in localStorage and attached to every API request via the generated SDK.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">🔐 Login Sequence</div>
+        <div class="mermaid-wrap">
+          <div class="mermaid">
+sequenceDiagram
+    actor User
+    participant Login as login.tsx
+    participant SDK as LoginService
+    participant API as FastAPI
+    participant Sec as security.py
+    participant DB as PostgreSQL
+    participant LS as localStorage
+
+    User->>Login: email + password
+    Login->>SDK: loginAccessToken()
+    SDK->>API: POST /login/access-token\nform-data {username, password}
+    API->>DB: SELECT user WHERE email=username
+    DB-->>API: User row
+
+    alt Invalid credentials
+        API-->>Login: 400 Incorrect credentials
+        Login-->>User: Error toast
+    else Valid credentials
+        API->>Sec: verify_password(plain, hashed)
+        Sec-->>API: ✓ OK
+        API->>Sec: create_access_token(user.id)
+        Sec-->>API: JWT signed HS256 8-day TTL
+        API-->>SDK: {access_token, token_type}
+        SDK-->>Login: Token
+        Login->>LS: setItem("access_token", token)
+        Login-->>User: Redirect → /
+    end
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🛡️ Request Authorization</div>
+        <div class="mermaid-wrap">
+          <div class="mermaid">
+sequenceDiagram
+    participant SDK as SDK request.ts
+    participant API as FastAPI route
+    participant Deps as deps.py
+    participant DB as PostgreSQL
+
+    SDK->>API: Any request +\nAuthorization: Bearer <jwt>
+    API->>Deps: Depends(get_current_user)
+    Deps->>Deps: jwt.decode(token, SECRET_KEY)
+    Deps->>Deps: TokenPayload(sub=user_id)
+
+    alt Token invalid / expired
+        Deps-->>API: raise HTTP 403
+        API-->>SDK: 403 Could not validate credentials
+    else Token valid
+        Deps->>DB: session.get(User, token_data.sub)
+        DB-->>Deps: User row
+        alt User inactive
+            Deps-->>API: raise HTTP 400
+        else User active
+            Deps-->>API: CurrentUser injected
+            API->>API: Execute handler logic
+            API-->>SDK: 200 response
+        end
+    end
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🔑 Auth Steps Breakdown</div>
+      <div class="flow-steps">
+        <div class="step">
+          <div>
+            <div class="step-num" style="background:rgba(108,142,245,.15);color:var(--accent)">1</div>
+            <div class="step-line"></div>
+          </div>
+          <div class="step-content">
+            <div class="step-title">User submits credentials</div>
+            <div class="step-desc">Form uses <code>react-hook-form</code> + <code>zod</code> validation before sending.</div>
+            <div class="step-code">POST /api/v1/login/access-token  {username, password}</div>
+          </div>
+        </div>
+        <div class="step">
+          <div>
+            <div class="step-num" style="background:rgba(167,139,250,.15);color:var(--accent2)">2</div>
+            <div class="step-line"></div>
+          </div>
+          <div class="step-content">
+            <div class="step-title">Backend verifies password</div>
+            <div class="step-desc"><code>pwdlib</code> checks the plain password against the argon2/bcrypt hash stored in the DB.</div>
+            <div class="step-code">verify_password(plain_password, user.hashed_password)</div>
+          </div>
+        </div>
+        <div class="step">
+          <div>
+            <div class="step-num" style="background:rgba(52,211,153,.15);color:var(--accent3)">3</div>
+            <div class="step-line"></div>
+          </div>
+          <div class="step-content">
+            <div class="step-title">JWT issued</div>
+            <div class="step-desc">Token payload is <code>{sub: user.id, exp: now + 8 days}</code>, signed with HS256 using <code>SECRET_KEY</code>.</div>
+            <div class="step-code">create_access_token(subject=user.id)  →  signed JWT</div>
+          </div>
+        </div>
+        <div class="step">
+          <div>
+            <div class="step-num" style="background:rgba(245,158,11,.15);color:var(--accent4)">4</div>
+            <div class="step-line"></div>
+          </div>
+          <div class="step-content">
+            <div class="step-title">Token stored client-side</div>
+            <div class="step-desc"><code>useAuth</code> hook persists token to <code>localStorage</code>. All subsequent SDK requests attach it via <code>Authorization: Bearer</code>.</div>
+            <div class="step-code">localStorage.setItem("access_token", token)</div>
+          </div>
+        </div>
+        <div class="step">
+          <div>
+            <div class="step-num" style="background:rgba(248,113,113,.15);color:#f87171">5</div>
+          </div>
+          <div class="step-content">
+            <div class="step-title">Password recovery</div>
+            <div class="step-desc">Reset tokens are time-limited (48h), emailed via SMTP, and validated separately from the session JWT.</div>
+            <div class="step-code">POST /password-recovery/{email}  →  email link  →  POST /reset-password</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TECH STACK ==================== -->
+  <div id="panel-stack" class="panel">
+    <div class="panel-header">
+      <h2>Tech Stack</h2>
+      <p>All libraries and tools used across frontend, backend, and infrastructure.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="tech-group">
+          <div class="tech-group-title">🐍 Backend — Python</div>
+          <div class="tech-chips">
+            <span class="chip chip-blue">FastAPI</span>
+            <span class="chip chip-blue">SQLModel</span>
+            <span class="chip chip-blue">Pydantic v2</span>
+            <span class="chip chip-blue">pydantic-settings</span>
+            <span class="chip chip-blue">Alembic</span>
+            <span class="chip chip-blue">psycopg3</span>
+            <span class="chip chip-blue">pyjwt</span>
+            <span class="chip chip-blue">pwdlib</span>
+            <span class="chip chip-blue">tenacity</span>
+            <span class="chip chip-blue">Sentry SDK</span>
+            <span class="chip chip-blue">emails</span>
+            <span class="chip chip-blue">Jinja2</span>
+          </div>
+        </div>
+        <div class="tech-group">
+          <div class="tech-group-title">🔧 Backend — Dev Tools</div>
+          <div class="tech-chips">
+            <span class="chip chip-rose">pytest</span>
+            <span class="chip chip-rose">coverage</span>
+            <span class="chip chip-rose">mypy</span>
+            <span class="chip chip-rose">ruff</span>
+            <span class="chip chip-rose">uv</span>
+          </div>
+        </div>
+        <div class="tech-group">
+          <div class="tech-group-title">🗄️ Database</div>
+          <div class="tech-chips">
+            <span class="chip chip-purple">PostgreSQL</span>
+            <span class="chip chip-purple">SQLAlchemy</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="tech-group">
+          <div class="tech-group-title">⚛️ Frontend — Core</div>
+          <div class="tech-chips">
+            <span class="chip chip-green">React 19</span>
+            <span class="chip chip-green">TypeScript</span>
+            <span class="chip chip-green">Vite</span>
+            <span class="chip chip-green">TanStack Router</span>
+            <span class="chip chip-green">TanStack Query</span>
+            <span class="chip chip-green">TanStack Table</span>
+          </div>
+        </div>
+        <div class="tech-group">
+          <div class="tech-group-title">🎨 Frontend — UI</div>
+          <div class="tech-chips">
+            <span class="chip chip-cyan">Tailwind CSS v4</span>
+            <span class="chip chip-cyan">shadcn/ui</span>
+            <span class="chip chip-cyan">Radix UI</span>
+            <span class="chip chip-cyan">lucide-react</span>
+            <span class="chip chip-cyan">next-themes</span>
+            <span class="chip chip-cyan">sonner</span>
+          </div>
+        </div>
+        <div class="tech-group">
+          <div class="tech-group-title">📋 Frontend — Forms & API</div>
+          <div class="tech-chips">
+            <span class="chip chip-amber">react-hook-form</span>
+            <span class="chip chip-amber">zod</span>
+            <span class="chip chip-amber">axios</span>
+            <span class="chip chip-amber">openapi-ts</span>
+          </div>
+        </div>
+        <div class="tech-group">
+          <div class="tech-group-title">🧪 Frontend — Testing</div>
+          <div class="tech-chips">
+            <span class="chip chip-rose">Playwright</span>
+            <span class="chip chip-rose">Biome</span>
+            <span class="chip chip-rose">Bun</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="tech-group">
+        <div class="tech-group-title">🚀 Infrastructure & Deployment</div>
+        <div class="tech-chips">
+          <span class="chip chip-amber">Docker</span>
+          <span class="chip chip-amber">Docker Compose</span>
+          <span class="chip chip-amber">Traefik</span>
+          <span class="chip chip-amber">nginx</span>
+          <span class="chip chip-amber">Mailcatcher</span>
+          <span class="chip chip-amber">GitHub Actions</span>
+          <span class="chip chip-amber">pre-commit</span>
+          <span class="chip chip-amber">MJML</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== STRUCTURE ==================== -->
+  <div id="panel-structure" class="panel">
+    <div class="panel-header">
+      <h2>Directory Structure</h2>
+      <p>Key files and directories. <span style="color:var(--accent4)">Yellow italic</span> = auto-generated, do not edit. <span style="color:var(--accent3)">Green</span> = entry points.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">🐍 Backend</div>
+        <div class="tree">
+          <div class="tree-item"><span class="tree-name dir">backend/</span></div>
+          <div class="tree-item"><span class="tree-indent">├─ </span><span class="tree-name dir">app/</span></div>
+          <div class="tree-item"><span class="tree-indent">│  ├─ </span><span class="tree-name auto">main.py</span><span class="tree-desc">FastAPI app entry, CORS, Sentry</span></div>
+          <div class="tree-item"><span class="tree-indent">│  ├─ </span><span class="tree-name">models.py</span><span class="tree-desc">ALL SQLModel + Pydantic schemas</span></div>
+          <div class="tree-item"><span class="tree-indent">│  ├─ </span><span class="tree-name">crud.py</span><span class="tree-desc">ALL database operations</span></div>
+          <div class="tree-item"><span class="tree-indent">│  ├─ </span><span class="tree-name">utils.py</span><span class="tree-desc">Email sending, token generation</span></div>
+          <div class="tree-item"><span class="tree-indent">│  ├─ </span><span class="tree-name dir">api/</span></div>
+          <div class="tree-item"><span class="tree-indent">│  │  ├─ </span><span class="tree-name">main.py</span><span class="tree-desc">Router registration</span></div>
+          <div class="tree-item"><span class="tree-indent">│  │  ├─ </span><span class="tree-name">deps.py</span><span class="tree-desc">SessionDep, CurrentUser</span></div>
+          <div class="tree-item"><span class="tree-indent">│  │  └─ </span><span class="tree-name dir">routes/</span></div>
+          <div class="tree-item"><span class="tree-indent">│  │     ├─ </span><span class="tree-name">login.py</span></div>
+          <div class="tree-item"><span class="tree-indent">│  │     ├─ </span><span class="tree-name">users.py</span></div>
+          <div class="tree-item"><span class="tree-indent">│  │     ├─ </span><span class="tree-name">items.py</span></div>
+          <div class="tree-item"><span class="tree-indent">│  │     ├─ </span><span class="tree-name">utils.py</span></div>
+          <div class="tree-item"><span class="tree-indent">│  │     └─ </span><span class="tree-name">private.py</span><span class="tree-desc">local env only</span></div>
+          <div class="tree-item"><span class="tree-indent">│  ├─ </span><span class="tree-name dir">core/</span></div>
+          <div class="tree-item"><span class="tree-indent">│  │  ├─ </span><span class="tree-name">config.py</span><span class="tree-desc">Settings from .env</span></div>
+          <div class="tree-item"><span class="tree-indent">│  │  ├─ </span><span class="tree-name">db.py</span><span class="tree-desc">Engine, init_db()</span></div>
+          <div class="tree-item"><span class="tree-indent">│  │  └─ </span><span class="tree-name">security.py</span><span class="tree-desc">JWT + password</span></div>
+          <div class="tree-item"><span class="tree-indent">│  ├─ </span><span class="tree-name dir">alembic/versions/</span><span class="tree-desc">migration files</span></div>
+          <div class="tree-item"><span class="tree-indent">│  └─ </span><span class="tree-name dir">email-templates/</span></div>
+          <div class="tree-item"><span class="tree-indent">│     ├─ </span><span class="tree-name">src/*.mjml</span><span class="tree-desc">source templates</span></div>
+          <div class="tree-item"><span class="tree-indent">│     └─ </span><span class="tree-name">build/*.html</span><span class="tree-desc">compiled output</span></div>
+          <div class="tree-item"><span class="tree-indent">├─ </span><span class="tree-name dir">scripts/</span></div>
+          <div class="tree-item"><span class="tree-indent">│  ├─ </span><span class="tree-name">prestart.sh</span><span class="tree-desc">runs before server</span></div>
+          <div class="tree-item"><span class="tree-indent">│  ├─ </span><span class="tree-name">lint.sh</span><span class="tree-desc">mypy + ruff</span></div>
+          <div class="tree-item"><span class="tree-indent">│  └─ </span><span class="tree-name">tests-start.sh</span><span class="tree-desc">pytest entry</span></div>
+          <div class="tree-item"><span class="tree-indent">└─ </span><span class="tree-name">pyproject.toml</span><span class="tree-desc">uv, ruff, mypy config</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">⚛️ Frontend</div>
+        <div class="tree">
+          <div class="tree-item"><span class="tree-name dir">frontend/</span></div>
+          <div class="tree-item"><span class="tree-indent">├─ </span><span class="tree-name dir">src/</span></div>
+          <div class="tree-item"><span class="tree-indent">│  ├─ </span><span class="tree-name auto">main.tsx</span><span class="tree-desc">app entry point</span></div>
+          <div class="tree-item"><span class="tree-indent">│  ├─ </span><span class="tree-name dir">client/</span><span class="tree-desc" style="color:var(--accent4)">⚠ auto-generated</span></div>
+          <div class="tree-item"><span class="tree-indent">│  │  ├─ </span><span class="tree-name gen">sdk.gen.ts</span><span class="tree-desc">all service methods</span></div>
+          <div class="tree-item"><span class="tree-indent">│  │  ├─ </span><span class="tree-name gen">types.gen.ts</span><span class="tree-desc">all TS types</span></div>
+          <div class="tree-item"><span class="tree-indent">│  │  └─ </span><span class="tree-name gen">schemas.gen.ts</span></div>
+          <div class="tree-item"><span class="tree-indent">│  ├─ </span><span class="tree-name dir">routes/</span></div>
+          <div class="tree-item"><span class="tree-indent">│  │  ├─ </span><span class="tree-name auto">__root.tsx</span><span class="tree-desc">root layout</span></div>
+          <div class="tree-item"><span class="tree-indent">│  │  ├─ </span><span class="tree-name auto">_layout.tsx</span><span class="tree-desc">auth guard + sidebar</span></div>
+          <div class="tree-item"><span class="tree-indent">│  │  ├─ </span><span class="tree-name">login.tsx</span></div>
+          <div class="tree-item"><span class="tree-indent">│  │  ├─ </span><span class="tree-name">signup.tsx</span></div>
+          <div class="tree-item"><span class="tree-indent">│  │  ├─ </span><span class="tree-name">recover-password.tsx</span></div>
+          <div class="tree-item"><span class="tree-indent">│  │  └─ </span><span class="tree-name dir">_layout/</span></div>
+          <div class="tree-item"><span class="tree-indent">│  │     ├─ </span><span class="tree-name">index.tsx</span><span class="tree-desc">dashboard</span></div>
+          <div class="tree-item"><span class="tree-indent">│  │     ├─ </span><span class="tree-name">items.tsx</span></div>
+          <div class="tree-item"><span class="tree-indent">│  │     ├─ </span><span class="tree-name">admin.tsx</span><span class="tree-desc">superuser only</span></div>
+          <div class="tree-item"><span class="tree-indent">│  │     └─ </span><span class="tree-name">settings.tsx</span></div>
+          <div class="tree-item"><span class="tree-indent">│  ├─ </span><span class="tree-name gen">routeTree.gen.ts</span><span class="tree-desc" style="color:var(--accent4)">⚠ auto-generated</span></div>
+          <div class="tree-item"><span class="tree-indent">│  ├─ </span><span class="tree-name dir">components/</span></div>
+          <div class="tree-item"><span class="tree-indent">│  │  ├─ </span><span class="tree-name dir">ui/</span><span class="tree-desc">shadcn primitives</span></div>
+          <div class="tree-item"><span class="tree-indent">│  │  ├─ </span><span class="tree-name dir">Admin/</span></div>
+          <div class="tree-item"><span class="tree-indent">│  │  ├─ </span><span class="tree-name dir">Items/</span></div>
+          <div class="tree-item"><span class="tree-indent">│  │  ├─ </span><span class="tree-name dir">UserSettings/</span></div>
+          <div class="tree-item"><span class="tree-indent">│  │  ├─ </span><span class="tree-name dir">Common/</span></div>
+          <div class="tree-item"><span class="tree-indent">│  │  └─ </span><span class="tree-name dir">Sidebar/</span></div>
+          <div class="tree-item"><span class="tree-indent">│  └─ </span><span class="tree-name dir">hooks/</span></div>
+          <div class="tree-item"><span class="tree-indent">│     ├─ </span><span class="tree-name auto">useAuth.ts</span><span class="tree-desc">token + current user</span></div>
+          <div class="tree-item"><span class="tree-indent">│     └─ </span><span class="tree-name">useCustomToast.ts</span></div>
+          <div class="tree-item"><span class="tree-indent">├─ </span><span class="tree-name">biome.json</span><span class="tree-desc">lint + format</span></div>
+          <div class="tree-item"><span class="tree-indent">└─ </span><span class="tree-name">openapi-ts.config.ts</span><span class="tree-desc">client gen config</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🌍 Root</div>
+      <div class="tree" style="columns: 2; gap: 40px;">
+        <div class="tree-item"><span class="tree-name auto">.env</span><span class="tree-desc">single config for all services</span></div>
+        <div class="tree-item"><span class="tree-name">compose.yml</span><span class="tree-desc">production services</span></div>
+        <div class="tree-item"><span class="tree-name">compose.override.yml</span><span class="tree-desc">dev overrides + volume mounts</span></div>
+        <div class="tree-item"><span class="tree-name dir">scripts/</span></div>
+        <div class="tree-item"><span class="tree-indent">├─ </span><span class="tree-name">generate-client.sh</span><span class="tree-desc">regenerate SDK</span></div>
+        <div class="tree-item"><span class="tree-indent">└─ </span><span class="tree-name">test.sh</span><span class="tree-desc">full test suite</span></div>
+        <div class="tree-item"><span class="tree-name dir">.github/workflows/</span></div>
+        <div class="tree-item"><span class="tree-indent">├─ </span><span class="tree-name">test-backend.yml</span></div>
+        <div class="tree-item"><span class="tree-indent">├─ </span><span class="tree-name">playwright.yml</span></div>
+        <div class="tree-item"><span class="tree-indent">├─ </span><span class="tree-name">deploy-staging.yml</span></div>
+        <div class="tree-item"><span class="tree-indent">└─ </span><span class="tree-name">deploy-production.yml</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== API ROUTES ==================== -->
+  <div id="panel-api" class="panel">
+    <div class="panel-header">
+      <h2>API Routes</h2>
+      <p>All REST endpoints under <code style="color:var(--accent)">/api/v1</code>. Base URL configured in root <code style="color:var(--accent)">.env</code> → forwarded by Traefik.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🔑 Login</div>
+      <table>
+        <tr><th>Method</th><th>Path</th><th>Auth</th><th>Description</th></tr>
+        <tr>
+          <td><span class="method POST">POST</span></td>
+          <td class="route-path">/login/access-token</td>
+          <td><span class="dot-green">●</span> Public</td>
+          <td>OAuth2 password flow → returns JWT</td>
+        </tr>
+        <tr>
+          <td><span class="method POST">POST</span></td>
+          <td class="route-path">/login/test-token</td>
+          <td><span class="dot-amber">●</span> JWT required</td>
+          <td>Validate token, return current user</td>
+        </tr>
+        <tr>
+          <td><span class="method POST">POST</span></td>
+          <td class="route-path">/password-recovery/{email}</td>
+          <td><span class="dot-green">●</span> Public</td>
+          <td>Send password reset email</td>
+        </tr>
+        <tr>
+          <td><span class="method POST">POST</span></td>
+          <td class="route-path">/reset-password</td>
+          <td><span class="dot-green">●</span> Public</td>
+          <td>Set new password via reset token</td>
+        </tr>
+        <tr>
+          <td><span class="method POST">POST</span></td>
+          <td class="route-path">/password-recovery-html-content/{email}</td>
+          <td><span class="dot-red">●</span> Superuser</td>
+          <td>Preview reset email HTML</td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-title">👤 Users</div>
+      <table>
+        <tr><th>Method</th><th>Path</th><th>Auth</th><th>Description</th></tr>
+        <tr>
+          <td><span class="method GET">GET</span></td>
+          <td class="route-path">/users/</td>
+          <td><span class="dot-red">●</span> Superuser</td>
+          <td>List all users (paginated)</td>
+        </tr>
+        <tr>
+          <td><span class="method POST">POST</span></td>
+          <td class="route-path">/users/</td>
+          <td><span class="dot-red">●</span> Superuser</td>
+          <td>Create new user</td>
+        </tr>
+        <tr>
+          <td><span class="method GET">GET</span></td>
+          <td class="route-path">/users/me</td>
+          <td><span class="dot-amber">●</span> JWT required</td>
+          <td>Get current user profile</td>
+        </tr>
+        <tr>
+          <td><span class="method PATCH">PATCH</span></td>
+          <td class="route-path">/users/me</td>
+          <td><span class="dot-amber">●</span> JWT required</td>
+          <td>Update own profile</td>
+        </tr>
+        <tr>
+          <td><span class="method PATCH">PATCH</span></td>
+          <td class="route-path">/users/me/password</td>
+          <td><span class="dot-amber">●</span> JWT required</td>
+          <td>Change own password</td>
+        </tr>
+        <tr>
+          <td><span class="method POST">POST</span></td>
+          <td class="route-path">/users/signup</td>
+          <td><span class="dot-green">●</span> Public</td>
+          <td>Self-registration</td>
+        </tr>
+        <tr>
+          <td><span class="method DELETE">DELETE</span></td>
+          <td class="route-path">/users/me</td>
+          <td><span class="dot-amber">●</span> JWT required</td>
+          <td>Delete own account</td>
+        </tr>
+        <tr>
+          <td><span class="method GET">GET</span></td>
+          <td class="route-path">/users/{user_id}</td>
+          <td><span class="dot-red">●</span> Superuser</td>
+          <td>Get user by ID</td>
+        </tr>
+        <tr>
+          <td><span class="method PATCH">PATCH</span></td>
+          <td class="route-path">/users/{user_id}</td>
+          <td><span class="dot-red">●</span> Superuser</td>
+          <td>Update any user</td>
+        </tr>
+        <tr>
+          <td><span class="method DELETE">DELETE</span></td>
+          <td class="route-path">/users/{user_id}</td>
+          <td><span class="dot-red">●</span> Superuser</td>
+          <td>Delete any user</td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📦 Items</div>
+      <table>
+        <tr><th>Method</th><th>Path</th><th>Auth</th><th>Description</th></tr>
+        <tr>
+          <td><span class="method GET">GET</span></td>
+          <td class="route-path">/items/</td>
+          <td><span class="dot-amber">●</span> JWT required</td>
+          <td>List own items (paginated)</td>
+        </tr>
+        <tr>
+          <td><span class="method POST">POST</span></td>
+          <td class="route-path">/items/</td>
+          <td><span class="dot-amber">●</span> JWT required</td>
+          <td>Create item</td>
+        </tr>
+        <tr>
+          <td><span class="method GET">GET</span></td>
+          <td class="route-path">/items/{item_id}</td>
+          <td><span class="dot-amber">●</span> JWT required</td>
+          <td>Get item (owner or superuser)</td>
+        </tr>
+        <tr>
+          <td><span class="method PUT">PUT</span></td>
+          <td class="route-path">/items/{item_id}</td>
+          <td><span class="dot-amber">●</span> JWT required</td>
+          <td>Replace item (owner or superuser)</td>
+        </tr>
+        <tr>
+          <td><span class="method DELETE">DELETE</span></td>
+          <td class="route-path">/items/{item_id}</td>
+          <td><span class="dot-amber">●</span> JWT required</td>
+          <td>Delete item (owner or superuser)</td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🛠️ Utils & Private</div>
+      <table>
+        <tr><th>Method</th><th>Path</th><th>Auth</th><th>Description</th></tr>
+        <tr>
+          <td><span class="method POST">POST</span></td>
+          <td class="route-path">/utils/test-email/</td>
+          <td><span class="dot-red">●</span> Superuser</td>
+          <td>Send test email</td>
+        </tr>
+        <tr>
+          <td><span class="method GET">GET</span></td>
+          <td class="route-path">/utils/health-check/</td>
+          <td><span class="dot-green">●</span> Public</td>
+          <td>Liveness probe</td>
+        </tr>
+        <tr>
+          <td><span class="method POST">POST</span></td>
+          <td class="route-path">/private/users/</td>
+          <td><span class="dot-green">●</span> No auth (local only)</td>
+          <td>Create test users (dev/test only)</td>
+        </tr>
+      </table>
+      <p style="margin-top:12px;font-size:0.78rem;color:var(--text-muted)">
+        <span class="dot-green">●</span> Public &nbsp;
+        <span class="dot-amber">●</span> Authenticated &nbsp;
+        <span class="dot-red">●</span> Superuser only
+      </p>
+    </div>
+  </div>
+
+</div><!-- /panels -->
+
+<script>
+  // ── Mermaid init ──────────────────────────────────────────────
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'dark',
+    themeVariables: {
+      primaryColor: '#22263a',
+      primaryTextColor: '#e2e8f0',
+      primaryBorderColor: '#2e3350',
+      lineColor: '#6c8ef5',
+      secondaryColor: '#1a1d27',
+      tertiaryColor: '#0f1117',
+      background: '#1a1d27',
+      mainBkg: '#22263a',
+      nodeBorder: '#2e3350',
+      clusterBkg: '#1a1d27',
+      titleColor: '#e2e8f0',
+      edgeLabelBackground: '#1a1d27',
+      attributeBackgroundColorEven: '#22263a',
+      attributeBackgroundColorOdd: '#1a1d27',
+    },
+    flowchart: { curve: 'basis', htmlLabels: true },
+    sequence: { actorMargin: 60, messageMargin: 30, mirrorActors: false },
+    er: { diagramPadding: 30 },
+  });
+
+  // ── Tab switching ─────────────────────────────────────────────
+  function showTab(name) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('panel-' + name).classList.add('active');
+    event.currentTarget.classList.add('active');
+  }
+
+  // ── Zoom ─────────────────────────────────────────────────────
+  const scales = {};
+
+  function zoom(id, factor) {
+    scales[id] = (scales[id] || 1) * factor;
+    scales[id] = Math.min(Math.max(scales[id], 0.3), 3);
+    document.getElementById(id).style.transform = `scale(${scales[id]})`;
+  }
+
+  function resetZoom(id) {
+    scales[id] = 1;
+    document.getElementById(id).style.transform = 'scale(1)';
+  }
+</script>
+</body>
+</html>
